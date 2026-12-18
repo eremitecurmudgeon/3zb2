@@ -2,6 +2,9 @@
 #define BOTHEAD
 #include "../header/local.h"
 
+FILE *Bot_OpenFile(const char *relpath, const char *mode,
+    char *resolved, size_t resolved_size);
+
 //general func
 void player_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, vec3_t point);
 

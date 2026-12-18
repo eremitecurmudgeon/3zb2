@@ -1,5 +1,178 @@
+#ifndef _WIN32
+#include <dirent.h>
+#endif
 #include "../header/bot.h"
 #include "../header/player.h"
+
+static qboolean
+Bot_MatchComponent(const char *dir, const char *want,
+    char *out, size_t out_sz)
+{
+#ifndef _WIN32
+    DIR *dp;
+    struct dirent *de;
+
+    dp = opendir(dir);
+    if (!dp)
+    {
+        return false;
+    }
+
+    while ((de = readdir(dp)) != NULL)
+    {
+        if (Q_strncasecmp(de->d_name, (char *)want, 99999) == 0)
+        {
+            Com_sprintf(out, (int)out_sz, "%s", de->d_name);
+            closedir(dp);
+            return true;
+        }
+    }
+
+    closedir(dp);
+#endif
+    (void)dir;
+    (void)want;
+    (void)out;
+    (void)out_sz;
+    return false;
+}
+
+static FILE *
+Bot_TryOpenRel(const char *base, const char *rel,
+    const char *mode, char *resolved, size_t rsz)
+{
+    char path[512];
+    char cur[512];
+    char seg[128];
+    char matched[128];
+    const char *p = rel;
+    FILE *fp;
+
+    if (!base || !base[0])
+    {
+        return NULL;
+    }
+
+    Com_sprintf(path, sizeof(path), "%s/%s", (char *)base, (char *)rel);
+    fp = fopen(path, mode);
+    if (fp)
+    {
+        if (resolved && rsz > 0)
+        {
+            Com_sprintf(resolved, (int)rsz, "%s", path);
+        }
+        return fp;
+    }
+
+    Com_sprintf(cur, sizeof(cur), "%s", (char *)base);
+    while (*p)
+    {
+        size_t n = 0;
+        char next[512];
+
+        while (*p == '/' || *p == '\\')
+        {
+            p++;
+        }
+        if (!*p)
+        {
+            break;
+        }
+        while (*p && *p != '/' && *p != '\\' &&
+            n + 1 < sizeof(seg))
+        {
+            seg[n++] = *p++;
+        }
+        seg[n] = '\0';
+
+        if (!Bot_MatchComponent(cur, seg, matched,
+            sizeof(matched)))
+        {
+            Com_sprintf(matched, sizeof(matched), "%s", seg);
+        }
+
+        Com_sprintf(next, sizeof(next), "%s/%s", cur, matched);
+        Com_sprintf(cur, sizeof(cur), "%s", next);
+    }
+
+    fp = fopen(cur, mode);
+    if (fp && resolved && rsz > 0)
+    {
+        Com_sprintf(resolved, (int)rsz, "%s", cur);
+    }
+    return fp;
+}
+
+FILE *
+Bot_OpenFile(const char *relpath, const char *mode,
+    char *resolved, size_t resolved_size)
+{
+    char roots[4][512];
+    char gamedir[64];
+    const char *env;
+    cvar_t *bd;
+    int nroots = 0;
+    int i;
+
+    Com_sprintf(gamedir, sizeof(gamedir), "%s",
+        (gamepath && gamepath->string[0]) ?
+        gamepath->string : "3zb2");
+
+#if defined(_WIN32)
+    env = getenv("USERPROFILE");
+    if (env && env[0])
+    {
+        Com_sprintf(roots[nroots++], sizeof(roots[0]),
+            "%s/Documents/YamagiQ2/%s", (char *)env, gamedir);
+    }
+#elif defined(__APPLE__)
+    env = getenv("HOME");
+    if (env && env[0])
+    {
+        Com_sprintf(roots[nroots++], sizeof(roots[0]),
+            "%s/Library/Application Support/YamagiQ2/%s",
+            (char *)env, gamedir);
+    }
+#else
+    env = getenv("XDG_CONFIG_HOME");
+    if (env && env[0])
+    {
+        Com_sprintf(roots[nroots++], sizeof(roots[0]),
+            "%s/yq2/%s", (char *)env, gamedir);
+    }
+    env = getenv("HOME");
+    if (env && env[0])
+    {
+        Com_sprintf(roots[nroots++], sizeof(roots[0]),
+            "%s/.yq2/%s", (char *)env, gamedir);
+    }
+#endif
+
+    bd = gi.cvar("basedir", "", 0);
+    if (bd && bd->string[0] && nroots < 4)
+    {
+        Com_sprintf(roots[nroots++], sizeof(roots[0]),
+            "%s/%s", bd->string, gamedir);
+    }
+
+    if (nroots < 4)
+    {
+        Com_sprintf(roots[nroots++], sizeof(roots[0]),
+            "%s", gamedir);
+    }
+
+    for (i = 0; i < nroots; i++)
+    {
+        FILE *fp = Bot_TryOpenRel(roots[i], relpath,
+            mode, resolved, resolved_size);
+        if (fp)
+        {
+            return fp;
+        }
+    }
+
+    return NULL;
+}
 
 
 qboolean Get_YenPos(char *Buff,int *curr)
@@ -85,8 +258,8 @@ void Load_BotInfo()
 	gamepath = gi.cvar ("game", "0", CVAR_NOSET);
 
 	//load info
-	sprintf(Buff,"%s/3ZBConfig.cfg",gamepath->string);
-	fp = fopen(Buff,"rt");
+	sprintf(Buff, "%s/3ZBConfig.cfg", gamepath->string);
+	fp = Bot_OpenFile("3ZBConfig.cfg", "rt", Buff, sizeof(Buff));
 	if(fp == NULL)
 	{
 		gi.dprintf("3ZB CFG: file not found: %s\n", Buff);

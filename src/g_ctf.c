@@ -3006,10 +3006,10 @@ void CTFSetupNavSpawn()
 	memset(Route,0,sizeof(Route));
 	memset(code,0,8);
 
-	if(!ctf->value) sprintf(name,"%s/chdtm/%s.chn",gamepath->string,level.mapname);
-	else sprintf(name,"%s/chctf/%s.chf",gamepath->string,level.mapname);
+	if(!ctf->value) sprintf(name, "chdtm/%s.chn", level.mapname);
+	else sprintf(name, "chctf/%s.chf", level.mapname);
 
-	fpout = fopen(name,"rb");
+	fpout = Bot_OpenFile(name, "rb", NULL, 0);
 	if(fpout == NULL)
 	{
 		if(!ctf->value) gi.dprintf("Chaining: file %s.chn not found.\n",level.mapname);

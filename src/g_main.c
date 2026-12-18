@@ -211,8 +211,7 @@ void Get_NextMap(void)
 	
 	if(!maplist->string) return;
 
-	sprintf(Buff,".\\%s\\3ZBMAPS.LST",gamepath->string);
-	fp = fopen(Buff,"r");
+	fp = Bot_OpenFile("3ZBMAPS.LST", "r", NULL, 0);
 	if(fp == NULL) return;
 	
 	//search section

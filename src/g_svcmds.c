@@ -298,10 +298,10 @@ void SaveChain(void)
 	}
 
 	//とりあえずCTFだめ
-	if(ctf->value) 	sprintf(name,".\\%s\\chctf\\%s.chf",gamepath->string,level.mapname);
-	else 	sprintf(name,".\\%s\\chdtm\\%s.chn",gamepath->string,level.mapname);
+	if(ctf->value) sprintf(name, "chctf/%s.chf", level.mapname);
+	else sprintf(name, "chdtm/%s.chn", level.mapname);
 
-	fpout = fopen(name,"wb");
+	fpout = Bot_OpenFile(name, "wb", name, sizeof(name));
 	if(fpout == NULL) gi.cprintf(NULL,PRINT_HIGH,"Can't open %s\n",name);
 	else
 	{
