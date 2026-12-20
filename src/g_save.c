@@ -2,6 +2,17 @@
 #include "header/local.h"
 #include "header/bot.h"
 
+static void
+ReadChecked(void *ptr, size_t size, size_t nmemb, FILE *f,
+	const char *context)
+{
+	if (size > 0 && nmemb > 0 && fread(ptr, size, nmemb, f) != nmemb)
+	{
+		fclose(f);
+		gi.error("%s: short read", context);
+	}
+}
+
 field_t fields[] = {
 	{"classname", FOFS(classname), F_LSTRING},
 	{"origin", FOFS(s.origin), F_VECTOR},
@@ -327,7 +338,7 @@ void ReadField (FILE *f, field_t *field, byte *base)
 		else
 		{
 			*(char **)p = gi.TagMalloc (len, TAG_LEVEL);
-			fread (*(char **)p, len, 1, f);
+                        ReadChecked (*(char **)p, len, 1, f, "ReadField");
 		}
 		break;
 	case F_GSTRING:
@@ -337,7 +348,7 @@ void ReadField (FILE *f, field_t *field, byte *base)
 		else
 		{
 			*(char **)p = gi.TagMalloc (len, TAG_GAME);
-			fread (*(char **)p, len, 1, f);
+                        ReadChecked (*(char **)p, len, 1, f, "ReadField");
 		}
 		break;
 	case F_EDICT:
@@ -411,7 +422,7 @@ void ReadClient (FILE *f, gclient_t *client)
 {
 	field_t		*field;
 
-	fread (client, sizeof(*client), 1, f);
+        ReadChecked (client, sizeof(*client), 1, f, "ReadClient");
 
 	for (field=clientfields ; field->name ; field++)
 	{
@@ -472,7 +483,7 @@ void ReadGame (char *filename)
 	if (!f)
 		gi.error ("Couldn't open %s", filename);
 
-	fread (str, sizeof(str), 1, f);
+	ReadChecked (str, sizeof(str), 1, f, "ReadGame");
 	if (strcmp (str, __DATE__))
 	{
 		fclose (f);
@@ -482,7 +493,7 @@ void ReadGame (char *filename)
 	g_edicts =  gi.TagMalloc (game.maxentities * sizeof(g_edicts[0]), TAG_GAME);
 	globals.edicts = g_edicts;
 
-	fread (&game, sizeof(game), 1, f);
+	ReadChecked (&game, sizeof(game), 1, f, "ReadGame");
 	game.clients = gi.TagMalloc (game.maxclients * sizeof(game.clients[0]), TAG_GAME);
 	for (i=0 ; i<game.maxclients ; i++)
 		ReadClient (f, &game.clients[i]);
@@ -568,7 +579,7 @@ void ReadEdict (FILE *f, edict_t *ent)
 {
 	field_t		*field;
 
-	fread (ent, sizeof(*ent), 1, f);
+	ReadChecked (ent, sizeof(*ent), 1, f, "ReadEdict");
 
 	for (field=savefields ; field->name ; field++)
 	{
@@ -587,7 +598,7 @@ void ReadLevelLocals (FILE *f)
 {
 	field_t		*field;
 
-	fread (&level, sizeof(level), 1, f);
+	ReadChecked (&level, sizeof(level), 1, f, "ReadLevelLocals");
 
 	for (field=levelfields ; field->name ; field++)
 	{
@@ -676,7 +687,7 @@ void ReadLevel (char *filename)
 	globals.num_edicts = maxclients->value+1;
 
 	// check edict size
-	fread (&i, sizeof(i), 1, f);
+	ReadChecked (&i, sizeof(i), 1, f, "ReadLevel");
 	if (i != sizeof(edict_t))
 	{
 		fclose (f);
@@ -684,7 +695,7 @@ void ReadLevel (char *filename)
 	}
 
 	// check function pointer base address
-	fread (&base, sizeof(base), 1, f);
+	ReadChecked (&base, sizeof(base), 1, f, "ReadLevel");
 	if (base != (void *)InitGame)
 	{
 		fclose (f);

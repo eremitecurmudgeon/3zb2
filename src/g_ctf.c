@@ -3017,7 +3017,12 @@ void CTFSetupNavSpawn()
 	}
 	else
 	{
-		fread(code,sizeof(char),8,fpout);
+		if (fread(code, sizeof(char), 8, fpout) != 8)
+		{
+			CurrentIndex = 0;
+			fclose(fpout);
+			return;
+		}
 
 		// Don't use strcpy: SRCcode is not a string
 		if(!ctf->value) memcpy(SRCcode,"3ZBRGDTM",8);
@@ -3031,11 +3036,21 @@ void CTFSetupNavSpawn()
 			return;
 		}
 		gi.dprintf("Chaining: %s.chn founded.\n",level.mapname);
-		fread(&CurrentIndex,sizeof(int),1,fpout);
-	
+		if (fread(&CurrentIndex, sizeof(int), 1, fpout) != 1 ||
+			CurrentIndex < 0)
+		{
+			CurrentIndex = 0;
+			fclose(fpout);
+			return;
+		}
+
 		size = (unsigned int)CurrentIndex * sizeof(route_t);
-		fread(Route,size,1,fpout);
-	
+		if (size > 0 && fread(Route, size, 1, fpout) != 1)
+		{
+			CurrentIndex = 0;
+			fclose(fpout);
+			return;
+		}
 		for(i = 0;i < CurrentIndex;i++)
 		{
 if(Route[i].state == GRS_TELEPORT)
