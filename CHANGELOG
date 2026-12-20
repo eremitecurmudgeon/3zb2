@@ -1,3 +1,11 @@
+## 2026-12-20 (README badges and fork notes)
+
+- Replace placeholder badge URLs in README.md with workflow status
+  badges for linux_aarch64.yml, linux_x86_64.yml, macos.yml, and
+  win_mingw.yml.
+- Document fork updates (70f87cd, d0c8016) and verified Linux,
+  Windows, and macOS builds in README.md.
+
 Eremite Curmudgeon 2026-12-20
 
 3zb2 (3rd Zigock Bot II for Yamagi Quake II Fork) ----------------------------
