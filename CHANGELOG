@@ -1,0 +1,31 @@
+Eremite Curmudgeon 2026-12-20
+
+3zb2 (3rd Zigock Bot II for Yamagi Quake II Fork) ----------------------------
+
+Changes and Updates -----------------------------------------------------------
+
+* Added case-indifferent path resolution via Bot_OpenFile() across Yamagi user
+  directories, basedir, and ./3zb2, normalizing Windows backslashes to forward
+  slashes for config and map file lookups.
+
+* Checked fread() return values in CTFSetupNavSpawn() and via static
+  ReadChecked() in savegame loading, resolving -Wunused-result warnings under
+  GCC 15.
+
+Change Log --------------------------------------------------------------------
+
+src/g_ctf.c & src/g_save.c (d0c8016)
+
+ - Checked fread() return values in CTFSetupNavSpawn() in src/g_ctf.c.
+
+ - Added static ReadChecked() helper in src/g_save.c to validate fread()
+   return values and clear -Wunused-result compiler warnings.
+
+src/header/bot.h, src/bot/func.c, src/g_ctf.c, src/g_main.c,
+& src/g_svcmds.c (70f87cd)
+
+ - Declared and implemented Bot_OpenFile() to search Yamagi user directories,
+   basedir, and ./3zb2 with case-indifferent matching on non-Windows systems.
+
+ - Routed config and map file lookups through Bot_OpenFile() and replaced
+   backslash path separators with forward slashes.
