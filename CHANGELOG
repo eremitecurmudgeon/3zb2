@@ -1,11 +1,3 @@
-## 2026-12-20 (README badges and fork notes)
-
-- Replace placeholder badge URLs in README.md with workflow status
-  badges for linux_aarch64.yml, linux_x86_64.yml, macos.yml, and
-  win_mingw.yml.
-- Document fork updates (70f87cd, d0c8016) and verified Linux,
-  Windows, and macOS builds in README.md.
-
 Eremite Curmudgeon 2026-12-20
 
 3zb2 (3rd Zigock Bot II for Yamagi Quake II Fork) ----------------------------
@@ -21,6 +13,15 @@ Changes and Updates -----------------------------------------------------------
   GCC 15.
 
 Change Log --------------------------------------------------------------------
+
+.github/workflows/*, README.md, & CHANGELOG
+
+ - Split .github/workflows/win_mingw.yml into win_mingw_x86.yml and
+   win_mingw_x86_64.yml so all five build targets report separately.
+
+ - Updated README.md with status badges for all five workflows and
+   fork notes covering 70f87cd, d0c8016, and CI build targets.
+
 
 src/g_ctf.c & src/g_save.c (d0c8016)
 

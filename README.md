@@ -1,7 +1,8 @@
-[![Testbuild for Linux (aarch64)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/linux_aarch64.yml/badge.svg)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/linux_aarch64.yml)
 [![Testbuild for Linux (x86_64)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/linux_x86_64.yml/badge.svg)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/linux_x86_64.yml)
+[![Testbuild for Linux (aarch64)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/linux_aarch64.yml/badge.svg)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/linux_aarch64.yml)
+[![Testbuild for Windows (x86) with MinGW](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/win_mingw_x86.yml/badge.svg)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/win_mingw_x86.yml)
+[![Testbuild for Windows (x86_64) with MinGW](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/win_mingw_x86_64.yml/badge.svg)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/win_mingw_x86_64.yml)
 [![Testbuild for MacOS](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/macos.yml/badge.svg)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/macos.yml)
-[![Testbuild for x86 and x86_64 Windows with MinGW](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/win_mingw.yml/badge.svg)](https://github.com/eremitecurmudgeon/3zb2/actions/workflows/win_mingw.yml)
 
 ## Eremite Curmudgeon Fork Notes
 
